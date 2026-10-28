@@ -1,0 +1,54 @@
+{
+  "resolveVersion": "21.1.0.17",
+  "projectName": "字幕测试",
+  "timelineName": "字幕工具测试-英文",
+  "timelineStartTimecode": "00:00:00:00",
+  "timelineStartFrame": 0,
+  "frameRate": 25,
+  "items": [
+    {
+      "trackIndex": 2,
+      "trackName": "字幕",
+      "startFrame": 0,
+      "endFrame": 89,
+      "durationFrames": 89,
+      "nativeUniqueId": "1ef395af-d41b-40ad-ae69-ed79ec069d14",
+      "textBefore": "How to use",
+      "textAfter": "How to use+",
+      "writeStatus": "success"
+    },
+    {
+      "trackIndex": 2,
+      "trackName": "字幕",
+      "startFrame": 89,
+      "endFrame": 217,
+      "durationFrames": 128,
+      "nativeUniqueId": "0469f1b7-cfe2-4453-8b2b-29e692ffed87",
+      "textBefore": "Charging & Storing Mount",
+      "textAfter": "Charging & Storing Mount+",
+      "writeStatus": "success"
+    },
+    {
+      "trackIndex": 2,
+      "trackName": "字幕",
+      "startFrame": 217,
+      "endFrame": 310,
+      "durationFrames": 93,
+      "nativeUniqueId": "51f29c2d-87cc-4760-9766-cce31f97220d",
+      "textBefore": "Connect one end of the Flexible and Foldable Tube to the air inlet of the dust cup.\nInstallation is complete when you hear a click.",
+      "textAfter": "Connect one end of the Flexible and Foldable Tube to the air inlet of the dust cup.\nInstallation is complete when you hear a click.+",
+      "writeStatus": "success"
+    },
+    {
+      "trackIndex": 3,
+      "trackName": "视频 3",
+      "startFrame": 89,
+      "endFrame": 217,
+      "durationFrames": 128,
+      "nativeUniqueId": "95475108-e113-4160-ba89-a239f0423356",
+      "textBefore": "BeamDetect TangleCut ™ Floor Brush",
+      "textAfter": "BeamDetect TangleCut ™ Floor Brush+",
+      "writeStatus": "success"
+    }
+  ]
+}

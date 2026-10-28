@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.10">
+    <resources>
+        <format frameDuration="1/25s" width="3840" id="r0" height="2160" name="FFVideoFormat3840x2160p25"/>
+        <format width="12000" id="r1" height="7000" name="FFVideoFormatRateUndefined"/>
+        <format width="7008" id="r3" height="3944" name="FFVideoFormatRateUndefined"/>
+        <format frameDuration="1001/30000s" width="3840" id="r5" height="2160" name="FFVideoFormat3840x2160p2997"/>
+        <effect uid="FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265" id="r7" name="Cross Dissolve"/>
+        <effect uid=".../Titles.localized/Bumper:Opener.localized/Basic Title.localized/Basic Title.moti" id="r8" name="Basic Title"/>
+        <asset start="0/1s" format="r1" hasVideo="1" id="r2" duration="0/1s" name="A.jpg">
+            <media-rep src="file:///Volumes/Meadow(Mac)/%E8%BF%BD%E8%A7%85%E5%90%B8%E5%B0%98%E5%99%A8/2649:2649B/%E7%B4%A0%E6%9D%90/%E5%9B%BE%E7%89%87%E7%B4%A0%E6%9D%90/A.jpg" kind="original-media"/>
+        </asset>
+        <asset start="0/1s" format="r3" hasVideo="1" id="r4" duration="0/1s" name="底图.png">
+            <media-rep src="file:///Volumes/Meadow(Mac)/%E8%BF%BD%E8%A7%85%E5%90%B8%E5%B0%98%E5%99%A8/How%20to%E5%85%B1%E4%BA%AB%E7%B4%A0%E6%9D%90/%E5%BA%95%E5%9B%BE.png" kind="original-media"/>
+        </asset>
+        <asset start="109298189/7500s" format="r5" hasVideo="1" hasAudio="1" audioSources="1" audioChannels="2" id="r6" duration="3003/2000s" name="C0915.MP4">
+            <media-rep src="file:///Volumes/Meadow(Mac)/%E8%BF%BD%E8%A7%85%E5%90%B8%E5%B0%98%E5%99%A8/2649:2649B/%E7%B4%A0%E6%9D%90/C0915.MP4" kind="original-media"/>
+        </asset>
+    </resources>
+    <library>
+        <event name="字幕工具测试-英文 (Resolve)">
+            <project name="字幕工具测试-英文 (Resolve)">
+                <sequence format="r0" tcStart="0/1s" tcFormat="NDF" duration="72/5s">
+                    <spine>
+                        <video start="0/1s" offset="0/1s" enabled="1" ref="r2" duration="104/25s" name="A.jpg">
+                            <adjust-transform position="15 0" scale="1.21 1.21" anchor="0 0"/>
+                            <spine offset="11/25s" lane="3">
+                                <transition offset="0/1s" duration="1/1s" name="Cross Dissolve">
+                                    <filter-video ref="r7" name="Transition">
+                                        <param key="50" value="-1" name="ease"/>
+                                    </filter-video>
+                                </transition>
+                                <title start="11/25s" offset="0/1s" enabled="1" ref="r8" duration="93/25s" name="Rich">
+                                    <text roll-up-height="0">
+                                        <text-style ref="ts0">Cordless Stick Vacuum</text-style>
+                                    </text>
+                                    <text-style-def id="ts0">
+                                        <text-style fontSize="45" italic="0" alignment="left" lineSpacing="0" fontColor="1 1 1 1" strokeColor="0 0 0 1" strokeWidth="0" bold="0" font="MiSans Latin"/>
+                                    </text-style-def>
+                                    <adjust-transform position="0 -4.62963" scale="1 1" anchor="0 0"/>
+                                </title>
+                            </spine>
+                            <spine offset="11/25s" lane="4">
+                                <transition offset="0/1s" duration="1/1s" name="Cross Dissolve">
+                                    <filter-video ref="r7" name="Transition">
+                                        <param key="50" value="-1" name="ease"/>
+                                    </filter-video>
+                                </transition>
+                                <title start="11/25s" offset="0/1s" enabled="1" ref="r8" duration="93/25s" name="Rich">
+                                    <text roll-up-height="0">
+                                        <text-style ref="ts2">Dreame Z40 Pro </text-style>
+                                    </text>
+                                    <text-style-def id="ts2">
+                                        <text-style fontSize="75" italic="0" alignment="center" lineSpacing="0" fontColor="1 1 1 1" strokeColor="0 0 0 1" strokeWidth="0" bold="1" font="Rany"/>
+                                    </text-style-def>
+                                    <adjust-transform position="0 -4.62963" scale="1 1" anchor="0 0"/>
+                                </title>
+                            </spine>
+                            <spine offset="2/25s" lane="5">
+                                <transition offset="0/1s" duration="1/1s" name="Cross Dissolve">
+                                    <filter-video ref="r7" name="Transition">
+                                        <param key="50" value="-1" name="ease"/>
+                                    </filter-video>
+                                </transition>
+                                <title start="2/25s" offset="0/1s" enabled="1" ref="r8" duration="102/25s" name="Rich">
+                                    <text roll-up-height="0">
+                                        <text-style ref="ts5">How to use</text-style>
+                                    </text>
+                                    <text-style-def id="ts5">
+                                        <text-style fontSize="105" italic="0" alignment="left" lineSpacing="0" fontColor="1 1 1 1" strokeColor="0 0 0 1" strokeWidth="0" bold="1" font="MiSans Latin"/>
+                                    </text-style-def>
+                                    <adjust-transform position="0 -4.62963" scale="1 1" anchor="0 0"/>
+                                </title>
+                            </spine>
+                        </video>
+                        <video start="0/1s" offset="104/25s" enabled="1" ref="r4" duration="51/25s" name="底图.png">
+                            <adjust-transform position="0 0" scale="1 1" anchor="0 0"/>
+                            <title start="104/25s" offset="0/1s" enabled="1" ref="r8" duration="51/25s" lane="5" name="Rich">
+                                <text roll-up-height="0">
+                                    <text-style ref="ts6">Accessories List</text-style>
+                                </text>
+                                <text-style-def id="ts6">
+                                    <text-style fontSize="80" italic="0" alignment="center" lineSpacing="0" fontColor="0.329412 0.333333 0.337255 1" strokeColor="0.329412 0.333333 0.337255 1" strokeWidth="0" bold="1" font="MiSans Latin"/>
+                                </text-style-def>
+                                <adjust-transform position="-0.787037 0" scale="1 1" anchor="0 0"/>
+                            </title>
+                        </video>
+                        <clip start="68149081/3750s" offset="31/5s" format="r5" enabled="1" tcFormat="NDF" duration="31/5s" name="C0915.MP4">
+                            <timeMap frameSampling="floor">
+                                <timept time="9705679183/666000s" interp="linear" value="9705679183/666000s"/>
+                                <timept time="49665679183/666000s" interp="linear" value="9705679183/666000s"/>
+                                <timept time="49665705823/666000s" interp="linear" value="18624638027/249750s"/>
+                            </timeMap>
+                            <adjust-transform position="0 0" scale="1 1" anchor="0 0"/>
+                            <video start="109298189/7500s" offset="109298189/7500s" ref="r6" duration="3003/2000s"/>
+                            <spine offset="68149081/3750s" lane="3">
+                                <transition offset="0/1s" duration="13/25s" name="Cross Dissolve">
+                                    <filter-video ref="r7" name="Transition">
+                                        <param key="50" value="-1" name="ease"/>
+                                    </filter-video>
+                                </transition>
+                                <title start="31/5s" offset="0/1s" enabled="1" ref="r8" duration="31/5s" name="Rich">
+                                    <text roll-up-height="0">
+                                        <text-style ref="ts1">BeamDetect TangleCut ™ Floor Brush</text-style>
+                                    </text>
+                                    <text-style-def id="ts1">
+                                        <text-style fontSize="38" italic="0" alignment="center" lineSpacing="0" fontColor="1 1 1 1" strokeColor="0 0 0 1" strokeWidth="0" bold="0" font="MiSans Latin"/>
+                                    </text-style-def>
+                                    <adjust-transform position="4.81481 3.88889" scale="1 1" anchor="0 0"/>
+                                </title>
+                            </spine>
+                            <spine offset="68149081/3750s" lane="4">
+                                <transition offset="0/1s" duration="13/25s" name="Cross Dissolve">
+                                    <filter-video ref="r7" name="Transition">
+                                        <param key="50" value="-1" name="ease"/>
+                                    </filter-video>
+                                </transition>
+                                <title start="31/5s" offset="0/1s" enabled="1" ref="r8" duration="31/5s" name="Rich">
+                                    <text roll-up-height="0">
+                                        <text-style ref="ts3">Wide Fluff Tool</text-style>
+                                    </text>
+                                    <text-style-def id="ts3">
+                                        <text-style fontSize="38" italic="0" alignment="center" lineSpacing="0" fontColor="1 1 1 1" strokeColor="0 0 0 1" strokeWidth="0" bold="0" font="MiSans Latin"/>
+                                    </text-style-def>
+                                    <adjust-transform position="0 0" scale="1 1" anchor="0 0"/>
+                                </title>
+                            </spine>
+                            <spine offset="68149081/3750s" lane="5">
+                                <transition offset="0/1s" duration="13/25s" name="Cross Dissolve">
+                                    <filter-video ref="r7" name="Transition">
+                                        <param key="50" value="-1" name="ease"/>
+                                    </filter-video>
+                                </transition>
+                                <title start="31/5s" offset="0/1s" enabled="1" ref="r8" duration="31/5s" name="Rich">
+                                    <text roll-up-height="0">
+                                        <text-style ref="ts7">Charging &amp; Storing Mount</text-style>
+                                    </text>
+                                    <text-style-def id="ts7">
+                                        <text-style fontSize="38" italic="0" alignment="center" lineSpacing="0" fontColor="1 1 1 1" strokeColor="0 0 0 1" strokeWidth="0" bold="0" font="MiSans Latin"/>
+                                    </text-style-def>
+                                    <adjust-transform position="0 -3.14815" scale="1 1" anchor="0 0"/>
+                                </title>
+                            </spine>
+                        </clip>
+                        <gap start="3600/1s" offset="62/5s" duration="2/1s" name="Gap">
+                            <title start="62/5s" offset="3600/1s" enabled="1" ref="r8" duration="2/1s" lane="4" name="Rich">
+                                <text roll-up-height="0">
+                                    <text-style ref="ts4">Vacuum Body</text-style>
+                                </text>
+                                <text-style-def id="ts4">
+                                    <text-style fontSize="60" italic="0" alignment="center" lineSpacing="0" fontColor="1 1 1 1" strokeColor="0 0 0 1" strokeWidth="0" bold="0" font="MiSans Latin"/>
+                                </text-style-def>
+                                <adjust-transform position="-0.787037 0" scale="1 1" anchor="0 0"/>
+                            </title>
+                        </gap>
+                    </spine>
+                </sequence>
+            </project>
+        </event>
+    </library>
+</fcpxml>
