@@ -1,31 +1,47 @@
-$ErrorActionPreference = 'Stop'
-$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+﻿$ErrorActionPreference = 'Stop'
+$here = $PSScriptRoot
 $fusionRoot = Join-Path $env:APPDATA 'Blackmagic Design\DaVinci Resolve\Support\Fusion'
 $toolRoot = Join-Path $fusionRoot 'DaVinciSubtitleTool'
 $scriptsDir = Join-Path $fusionRoot 'Scripts\Utility'
-
-$python = Get-Command pythonw.exe -ErrorAction SilentlyContinue
-if (-not $python) {
-    throw '未找到 Python 3。请先安装 Python 3（安装时勾选 Add Python to PATH），然后重新运行安装程序。'
+$runtime = Join-Path $here 'runtime'
+$python = Join-Path $runtime 'python.exe'
+if (-not (Test-Path $python) -or -not (Test-Path (Join-Path $runtime 'pythonw.exe'))) {
+    throw '安装包不完整。请先完整解压，再双击 Install.bat。'
 }
-$pythonExe = Join-Path (Split-Path -Parent $python.Source) 'python.exe'
-$version = & $pythonExe -c 'import sys; print(sys.version_info.major)'
-if ($version -ne '3') { throw '需要 Python 3。' }
+# Verify the embedded interpreter and the imports before updating the installation.
+& $python -B -c 'import ctypes, msvcrt, windows_helper, subtitle_import, pyexpat, zlib'
+if ($LASTEXITCODE -ne 0) { throw '内置 Python 无法运行。请保留此窗口的错误信息。' }
 
-New-Item -ItemType Directory -Force -Path (Join-Path $toolRoot 'inbox'), (Join-Path $toolRoot 'archive'), (Join-Path $toolRoot 'failures'), $scriptsDir | Out-Null
-Copy-Item (Join-Path $here 'subtitle_import.py') (Join-Path $toolRoot 'subtitle_import.py') -Force
-Copy-Item (Join-Path $here 'DaVinci Subtitle Replace.lua') (Join-Path $scriptsDir 'DaVinci Subtitle Replace.lua') -Force
-Copy-Item (Join-Path $here 'subtitle_helper.py') (Join-Path $toolRoot 'subtitle_helper.py') -Force
-Copy-Item (Join-Path $here 'DaVinci Subtitle Export.lua') (Join-Path $scriptsDir 'DaVinci Subtitle Export.lua') -Force
-Remove-Item (Join-Path $scriptsDir '设置字幕导出文件夹.lua') -Force -ErrorAction SilentlyContinue
-
-$helper = Join-Path $toolRoot 'subtitle_helper.py'
-$arguments = '"{0}" --root "{1}"' -f $helper, $toolRoot
-$runValue = '"{0}" {1}' -f $python.Source, $arguments
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-New-Item -Path $runKey -Force | Out-Null
-Set-ItemProperty -Path $runKey -Name 'DaVinciSubtitleToolHelper' -Value $runValue
-Start-Process -FilePath $python.Source -ArgumentList $arguments -WindowStyle Hidden
+$oldStartup = Get-ItemProperty -Path $runKey -Name 'DaVinciSubtitleToolHelper' -ErrorAction SilentlyContinue
+if ($oldStartup) { Remove-ItemProperty -Path $runKey -Name 'DaVinciSubtitleToolHelper' }
+Get-CimInstance Win32_Process -Filter "Name = 'pythonw.exe'" | Where-Object {
+    $_.CommandLine -and $_.CommandLine.Contains($toolRoot) -and
+        ($_.CommandLine.Contains('subtitle_helper.py') -or $_.CommandLine.Contains('windows_helper.py'))
+} | ForEach-Object {
+    $existing = Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue
+    if ($existing) {
+        Stop-Process -InputObject $existing
+        if (-not $existing.WaitForExit(5000)) { throw '旧字幕助手未退出，请关闭达芬奇后重试。' }
+    }
+}
 
-Write-Host '安装完成。请在达芬奇使用 工作区 → 脚本 → DaVinci Subtitle Export。'
-Write-Host '每次导出都会弹出文件夹选择窗口。'
+New-Item -ItemType Directory -Force -Path $toolRoot, $scriptsDir | Out-Null
+foreach ($name in @('requests', 'responses', 'archive', 'failures')) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $toolRoot $name) | Out-Null
+}
+Copy-Item -LiteralPath $runtime -Destination $toolRoot -Recurse -Force
+foreach ($name in @('subtitle_import.py', 'subtitle_helper.py', 'windows_helper.py', 'start_helper.ps1')) {
+    Copy-Item -LiteralPath (Join-Path $here $name) -Destination $toolRoot -Force
+}
+foreach ($name in @('DaVinci Subtitle Export.lua', 'DaVinci Subtitle Replace.lua')) {
+    Copy-Item -LiteralPath (Join-Path $here $name) -Destination $scriptsDir -Force
+}
+
+$desktop = [Environment]::GetFolderPath('DesktopDirectory')
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desktop '启动字幕工具.lnk'))
+$shortcut.TargetPath = Join-Path $PSHOME 'powershell.exe'
+$shortcut.Arguments = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f (Join-Path $toolRoot 'start_helper.ps1')
+$shortcut.WorkingDirectory = $toolRoot
+$shortcut.Save()
+Write-Host '安装完成。启动或重启达芬奇后，双击桌面上的“启动字幕工具”。'

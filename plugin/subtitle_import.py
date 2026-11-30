@@ -1,7 +1,10 @@
 """Read translated workbooks into a data-only Lua table (stdlib only)."""
 import base64
+import io
 import posixpath
 import re
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -54,12 +57,29 @@ def lua(value):
     if isinstance(value, list): return '{' + ','.join(map(lua,value)) + '}'
     return '{' + ','.join('['+lua(k)+']='+lua(v) for k,v in value.items()) + '}'
 
-def process(request):
-    response = request.with_suffix('.setting')
+def process(request, response_dir=None):
+    response = (response_dir / request.with_suffix('.setting').name
+                if response_dir is not None else request.with_suffix('.setting'))
+    response.parent.mkdir(parents=True, exist_ok=True)
     try:
         token = request.stem.split('__', 2)[2]
-        path = base64.urlsafe_b64decode(token + '=' * (-len(token) % 4)).decode('utf-8')
-        result = read_workbook(path)
+        if token == 'pick':
+            if sys.platform != 'darwin':
+                raise ValueError('当前系统不支持 Mac 文件选择器')
+            picker = request.parent.parent / 'mac_picker/SubtitleFilePicker.app/Contents/MacOS/SubtitleFilePicker'
+            try:
+                selected = subprocess.run([str(picker)], capture_output=True, timeout=300)
+            except subprocess.TimeoutExpired:
+                raise ValueError('选择文件超时，请重新运行字幕替换')
+            if selected.returncode == 2:
+                result = {'cancelled': 1}
+            elif selected.returncode != 0:
+                raise ValueError(selected.stderr.decode('utf-8', errors='replace').strip() or '无法打开文件选择器，请重新安装字幕工具')
+            else:
+                result = read_workbook(io.BytesIO(selected.stdout))
+        else:
+            path = base64.urlsafe_b64decode(token + '=' * (-len(token) % 4)).decode('utf-8')
+            result = read_workbook(path)
     except Exception as error:
         result = {'error': str(error)}
     temporary = response.with_suffix('.tmp')

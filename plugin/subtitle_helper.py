@@ -200,9 +200,6 @@ def process_file(source, exports, archive_dir, failures):
         pending.replace(output)
         archive_dir.mkdir(parents=True, exist_ok=True)
         shutil.move(str(source), archive_dir / source.name)
-        (exports / "最近一次导出.txt").write_text(f"已导出 {len(rows)} 条 Text+\n时间线：{name}\nExcel：{output}\n", encoding="utf-8")
-        print(f"导出成功：{len(rows)} 条，{output}", flush=True)
-        reveal_path(exports)
     except Exception as error:
         if pending is not None:
             pending.unlink(missing_ok=True)
@@ -212,13 +209,73 @@ def process_file(source, exports, archive_dir, failures):
         shutil.move(str(source), failures / source.name)
         print(f"导出失败：{error}", file=sys.stderr, flush=True)
         reveal_path(note)
+        return
+
+    try:
+        (exports / "最近一次导出.txt").write_text(f"已导出 {len(rows)} 条 Text+\n时间线：{name}\nExcel：{output}\n", encoding="utf-8")
+    except OSError as error:
+        print(f"无法更新导出记录：{error}", file=sys.stderr, flush=True)
+    print(f"导出成功：{len(rows)} 条，{output}", flush=True)
+    reveal_path(exports)
+
+
+def wait_for_snapshot(source, timeout=30):
+    """Resolve may still be writing when launchd notices the queue entry."""
+    deadline = time.monotonic() + timeout
+    previous_size = None
+    while time.monotonic() < deadline:
+        try:
+            size = source.stat().st_size
+            if size > 0 and size == previous_size and zipfile.is_zipfile(source):
+                return
+        except PermissionError:
+            # Windows may temporarily deny reads while Resolve writes the file.
+            size = None
+        previous_size = size
+        time.sleep(0.2)
+    raise ValueError("时间线快照未完成写入，请重新运行插件")
+
+
+def process_once(root):
+    """Drain only the new request queue; no idle polling or login startup."""
+    from subtitle_import import process, lua
+    requests = root / "requests"
+    failures = root / "failures"
+    for source in sorted(requests.iterdir()):
+        try:
+            if not source.is_file() or source.suffix != ".drt":
+                raise ValueError("请求文件格式无效")
+            wait_for_snapshot(source)
+            if source.name.startswith("import__"):
+                process(source, root / "responses")
+            elif NAME.fullmatch(source.name):
+                process_file(source, selected_folder(source), root / "archive", failures)
+            else:
+                raise ValueError("请求文件名无效")
+        except Exception as error:
+            if source.name.startswith("import__"):
+                response = root / "responses" / source.with_suffix(".setting").name
+                response.parent.mkdir(parents=True, exist_ok=True)
+                temporary = response.with_suffix(".tmp")
+                temporary.write_text("return " + lua({"error": str(error)}), encoding="utf-8")
+                temporary.replace(response)
+            failures.mkdir(parents=True, exist_ok=True)
+            (failures / f"{source.stem}.txt").write_text(str(error), encoding="utf-8")
+            if source.exists():
+                shutil.move(str(source), failures / source.name)
+            print(f"任务失败：{error}", file=sys.stderr, flush=True)
+            if source.name.startswith("export__"):
+                reveal_path(failures / f"{source.stem}.txt")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True, help="DaVinciSubtitleTool folder under Fusion UserData")
-    parser.add_argument("--once", action="store_true", help="Process pending snapshots, then exit")
+    parser.add_argument("--once", action="store_true", help="Process the on-demand request queue, then exit")
     args = parser.parse_args()
+    if args.once:
+        process_once(args.root)
+        return
     inbox = args.root / "inbox"
     inbox.mkdir(parents=True, exist_ok=True)
     archive_dir = args.root / "archive"
@@ -238,7 +295,7 @@ def main():
             size = source.stat().st_size
             previous_size, stable_count = sizes.get(source, (None, 0))
             stable_count = stable_count + 1 if previous_size == size else 0
-            if args.once or (size > 0 and stable_count >= 2 and zipfile.is_zipfile(source)):
+            if size > 0 and stable_count >= 2 and zipfile.is_zipfile(source):
                 try:
                     process_file(source, selected_folder(source), archive_dir, failures)
                 except Exception as error:
@@ -251,8 +308,6 @@ def main():
                 sizes.pop(source, None)
             else:
                 sizes[source] = (size, stable_count)
-        if args.once:
-            break
         time.sleep(1)
 
 
