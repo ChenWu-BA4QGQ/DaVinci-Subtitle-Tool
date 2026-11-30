@@ -4,3 +4,10 @@ __pycache__/
 .env
 .env.*
 node_modules
+
+# Local project data and diagnostic scripts are not part of the release.
+/work/
+/reports/
+/probe_resolve.lua
+/probe_resolve.py
+/textplus_export_write_test.lua
